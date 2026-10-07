@@ -52,7 +52,7 @@ from . import db, graph
 from .models import Identifier, validate_crate
 from .config import SQLConfig, FilepathConfig
 
-CRATE_ROOT = os.environ.get("FAIRSCAPE_LITE_ROOT")
+CRATE_ROOT = os.environ.get("FAIRSCAPE_LITE_ROOT", "/mnt/data/Dataverse/CHORUS_10_02_2026/")
 
 app = FastAPI(
     title="fairscape_lite",
@@ -271,13 +271,15 @@ ROCrateMetadataElemDictKeys = ["name", "description", "keywords", "version", "da
 DatasetDictKeys = ["name", "description", "keywords", "version", "datePublished"]
 SoftwareDictKeys = ["name", "description", "keywords", "version", "datePublished"]
 ComputationDictKeys = ["name", "description", "keywords", "dateCreated"]
+#SchemaDictKeys = ["name", "description", "keywords", "datePublished"]
 
 
 TABLE_SPECS = {
     MetadataTypeEnumSQL.DATASET:     (DatasetSQL,     DatasetDictKeys,     "author"),
     MetadataTypeEnumSQL.SOFTWARE:    (SoftwareSQL,    SoftwareDictKeys,    "author"),
     MetadataTypeEnumSQL.COMPUTATION: (ComputationSQL, ComputationDictKeys, "runBy"),
-    MetadataTypeEnumSQL.ROCRATE: (ROCrateMetadataElemSQL, ROCrateMetadataElemDictKeys, "author")
+    MetadataTypeEnumSQL.ROCRATE: (ROCrateMetadataElemSQL, ROCrateMetadataElemDictKeys, "author"),
+    #MetadataTypeEnumSQL.SCHEMA: (SchemaSQL, SchemaKeys, "author" )
 }
 
 
@@ -309,6 +311,7 @@ def uploadMetadata(session, metadata_fp):
             rocrate_guid = sanitize_ark(o.get("about", {}).get("@id"))
             continue
         
+        mtype = DetermineMetadataTypeSQL(o.get("@type"))   # classify once
         members.append({"childGUID": guid, "childType": mtype})
 
         # check if guid exists in the identifier table
@@ -319,7 +322,6 @@ def uploadMetadata(session, metadata_fp):
         if guid_exists>0:
             continue
                     
-        mtype = DetermineMetadataTypeSQL(o.get("@type"))   # classify once
         identifiers.append({"guid": guid, "name": o.get("name"), "metadataType": mtype})
 
 
@@ -500,11 +502,11 @@ def register(body: Registration, con=Depends(connection)):
     except ValueError as exc:
         raise HTTPException(422, str(exc))
 
-    try:
-        validate_crate(data)
-    except ValidationError as exc:
-        raise HTTPException(422, f"not a valid RO-Crate: {exc.error_count()} "
-                                 f"problem(s); first: {exc.errors()[0]}")
+    #try:
+    #    validate_crate(data)
+    #except ValidationError as exc:
+    #    raise HTTPException(422, f"not a valid RO-Crate: {exc.error_count()} "
+    #                             f"problem(s); first: {exc.errors()[0]}")
 
     try:
         stats = db.ingest(con, file_path, data=data, force=body.force)

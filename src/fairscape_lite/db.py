@@ -32,7 +32,7 @@ SCHEMA = (HERE / "schema.sql").read_text()
 # The index lands in the working directory, not the package: the package
 # may be installed somewhere read-only, and "the db is where I ran it" is
 # the least surprising rule for a local tool.
-DB_PATH = os.environ.get("FAIRSCAPE_LITE_DB", "fairscape.db")
+DB_PATH = os.environ.get("FAIRSCAPE_LITE_DB", "/tmp/backup_fairscape.db")
 
 METADATA_FILENAME = "ro-crate-metadata.json"
 
