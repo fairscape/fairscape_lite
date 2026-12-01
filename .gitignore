@@ -20,3 +20,7 @@ web/tsconfig.tsbuildinfo
 
 # ignore devcontainer
 .devcontainer*
+
+# ignore test output
+uploads
+uploads/*

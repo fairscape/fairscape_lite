@@ -515,10 +515,10 @@ def register(body: Registration, con=Depends(connection)):
     except ValueError as exc:
         raise HTTPException(422, str(exc))
 
-    try:
-        validate_crate(data)
-    except ValidationError as exc:
-        raise invalid_crate(exc)
+    #try:
+    #    validate_crate(data)
+    #except ValidationError as exc:
+    #    raise invalid_crate(exc)
 
     try:
         stats = db.ingest(con, file_path, data=data, force=body.force)
